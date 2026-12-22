@@ -1,0 +1,47 @@
+# Hospital operations in SQL and R
+
+**Brendan Peery** · MySQL · SQLite · R · Quarto
+
+**How much of the recorded time came from longer stays?** Just 77 of 1,000 bed records lasted more than ten days. Together they accounted for 1,645 of 5,128 recorded days. The distinction matters when comparing the number of stays with the time they represent.
+
+![Stays of 11 to 45 days account for 7.7% of records and 32.1% of recorded days.](stays.png)
+
+## What the queries found
+
+| Stay length | Bed records | Recorded days | Share of days |
+| --- | ---: | ---: | ---: |
+| 1–5 days | 776 | 2,283 | 44.5% |
+| 6–10 days | 147 | 1,200 | 23.4% |
+| 11–45 days | 77 | 1,645 | 32.1% |
+
+The most common duration was **three days** (244 records). The median was also three days. To recover the mean from the frequency table, multiply each duration by its count, add those products and divide by 1,000. That yields 5.128 days, matching the original report's 5.13 after rounding.
+
+In a separate query, emergency surgery led the ten displayed categories with 39 records, followed by maxillofacial surgery (35) and thoracic surgery (33). Only the ten displayed counts were available. They cannot establish the share of all surgeries.
+
+## A join that changes the answer
+
+The original project linked procedures to stays by patient ID. A patient who returns can have several admissions. In the [fictional SQL example](joins.sql), one patient has a procedure during a three-day stay and returns for nine days. Joining on patient alone would attach both stays to that procedure. An admission key keeps the answer at three days.
+
+The example also counts bed assignments and surgical assists separately before joining them to the nurse table. This prevents two assignments and two assists from producing four rows per nurse. The left joins retain nurses with zero assignments. Assignment counts alone cannot measure performance.
+
+## Reproduce the project
+
+From the repository root, run each SQLite script in a fresh in-memory database using SQLite CLI 3.37 or newer.
+
+```sh
+sqlite3 :memory: < analysis.sql
+sqlite3 :memory: < joins.sql
+Rscript --vanilla analysis.R
+```
+
+- [analysis.sql](analysis.sql) computes a weighted mean and median, ranks procedures and compares shares with window functions.
+- [joins.sql](joins.sql) builds a small fictional database and demonstrates admission-level joins. The example admission key is an explicit design assumption.
+- [analysis.R](analysis.R) independently checks the results and regenerates the figure. Base R is sufficient, with optional ragg for rendering.
+- [report.qmd](report.qmd) renders an HTML report using Quarto and knitr.
+- [mysql.sql](mysql.sql) adapts the original queries for MySQL 8. It requires the original schema and was not run against the source database in this rebuild.
+
+## Data provenance and limits
+
+[stays.csv](stays.csv) and [surgeries.csv](surgeries.csv) are aggregate counts transcribed from figures in my saved course report. The original database was unavailable for a fresh query, and its underlying data source could not be confirmed. These results describe the course dataset only. One bed record may not equal one unique patient. The original query counted whole days between recorded admission and discharge and excluded missing dates. No census of available beds or observation period was available to estimate occupancy.
+
+This public edition contains no original patient or staff records, connection details or credentials. The original MySQL and R coursework is by Brendan Peery. The aggregate reconstruction, SQLite examples, data checks, visualization and documentation are AI-assisted portfolio additions.

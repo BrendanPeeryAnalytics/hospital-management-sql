@@ -1,0 +1,33 @@
+---
+title: "Hospital operations in SQL and R"
+subtitle: "Length of stay and surgery frequency"
+author: Brendan Peery
+format: html
+execute:
+  echo: false
+---
+
+```{r}
+#| output: false
+source("analysis.R")
+```
+
+## What drives the average?
+
+The median stay was **`r median(durations)` days** across `r length(durations)` bed records. The mean was **`r round(mean(durations),2)` days**. The longest group contributed `r round(totals$day_pct[3],1)`% of recorded days from just `r totals$records[3]` records.
+
+![Record share compared with recorded days](stays.png)
+
+```{r}
+knitr::kable(totals,digits=1,col.names=c("Days","Records","Recorded days","Records (%)","Days (%)"))
+```
+
+## Which procedures were most common?
+
+```{r}
+knitr::kable(ops[order(-ops$records,ops$category),],row.names=FALSE,col.names=c("Surgery category","Records"))
+```
+
+## Scope and interpretation
+
+The frequency tables were reconstructed from my original course report. The surgery table covers only the ten displayed categories. Bed records may include repeat patients. The original patient-only join could link a surgery to a different visit, so procedure-specific lengths of stay are omitted. The companion SQL demonstration uses invented admissions to test a safer join.
