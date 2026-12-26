@@ -1,5 +1,19 @@
 # Hospital operations in SQL and R
 
+## Reproduce the full workflow
+
+[Runnable SQL and R report](demo-study.qmd) · [Temporary SQLite setup](demo-database.R) · [Original MySQL report](database-study.qmd) · [Original R query script](Hospital-Data.R)
+
+Install the SQLite command line client, Quarto and the R packages dplyr, knitr and ggplot2. From the repository root run:
+
+    quarto render demo-study.qmd --to html
+
+The example rebuilds the stay histogram and top ten surgery counts from aggregate tables. Patient IDs, dates, links between procedures and stays, and nurse assignments are invented. Use these examples to study joins and plotting only. The real nurse rankings and procedure-specific durations cannot be recovered from the public summaries.
+
+For the private MySQL path only, install DBI and RMariaDB and provide HOSPITAL_HOST, HOSPITAL_DATABASE, HOSPITAL_USER and HOSPITAL_PASSWORD through your local environment. Never commit connection details or private outputs. The two original workflows have been adapted to remove connection literals and names. The historical patient-only join is shown for auditing. It can misattribute repeat visits. The original database was unavailable for testing.
+
+## Project overview
+
 **Brendan Peery** · MySQL · SQLite · R · Quarto
 
 **How much of the recorded time came from longer stays?** Just 77 of 1,000 bed records lasted more than ten days. Together they accounted for 1,645 of 5,128 recorded days. The distinction matters when comparing the number of stays with the time they represent.
