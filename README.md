@@ -1,5 +1,17 @@
 # Hospital operations in SQL and R
 
+## Run and verify the public analysis
+
+Install R 4.5.3 and [Quarto](https://quarto.org) plus the SQLite 3.37+ command-line tool. Download and unpack the repository, open a terminal in its root and run:
+
+```sh
+Rscript --vanilla run_all.R
+```
+
+The first run needs internet access for missing R packages. Source builds may require compilers and system libraries (see the [Linux setup](.github/workflows/reproduce.yml)). The script checks versions against [renv.lock](renv.lock), restores missing or mismatched packages to a separate user cache, and checks the published estimates. It writes HTML reports, charts and session information into a fresh `run-*` directory. Keep that folder together to view the reports and exclude it from commits.
+
+[GitHub Actions](https://github.com/BrendanPeeryAnalytics/hospital-management-sql/actions/workflows/reproduce.yml) runs the same command on pushes and pull requests. This check covers the public inputs below. Optional private inputs and live data collection are outside the check.
+
 ## Reproduce the full workflow
 
 [Runnable SQL and R report](demo-study.qmd) · [Temporary SQLite setup](demo-database.R) · [Original MySQL report](database-study.qmd) · [Original R query script](Hospital-Data.R)
