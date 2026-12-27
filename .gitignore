@@ -1,0 +1,26 @@
+# R sessions and editor state
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+.Renviron
+.env
+.DS_Store
+*~
+*.tmp
+*.swp
+
+# Generated outputs and caches
+/run-*/
+.quarto/
+*_cache/
+/reports/*.html
+/reports/*.pdf
+/reports/*_files/
+*.db
+*.sqlite
+*.sqlite3
+
+# Local inputs and outputs, not for publication
+/private/
+/data/raw/
