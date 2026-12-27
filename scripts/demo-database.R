@@ -13,9 +13,9 @@ run_sql <- function(query) {
 }
 invisible(run_sql(c(".mode csv",
   "CREATE TABLE lengths(days INT, records INT);",
-  ".import --skip 1 stays.csv lengths",
+  ".import --skip 1 data/stays.csv lengths",
   "CREATE TABLE procedures(category TEXT, records INT);",
-  ".import --skip 1 surgeries.csv procedures",
+  ".import --skip 1 data/surgeries.csv procedures",
   "CREATE TABLE nurse(nurse_Id INTEGER PRIMARY KEY);",
   "WITH RECURSIVE seq(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM seq WHERE n<15)
    INSERT INTO nurse SELECT n FROM seq;",

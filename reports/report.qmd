@@ -8,15 +8,20 @@ execute:
 ---
 
 ```{r}
+#| include: false
+knitr::opts_knit$set(root.dir = normalizePath(".."))
+```
+
+```{r}
 #| output: false
-source("analysis.R")
+source("scripts/analysis.R")
 ```
 
 ## What drives the average?
 
 The median stay was **`r median(durations)` days** across `r length(durations)` bed records. The mean was **`r round(mean(durations),2)` days**. The longest group contributed `r round(totals$day_pct[3],1)`% of recorded days from just `r totals$records[3]` records.
 
-![Record share compared with recorded days](stays.png)
+![Record share compared with recorded days](../figures/stays.png)
 
 ```{r}
 knitr::kable(totals,digits=1,col.names=c("Days","Records","Recorded days","Records (%)","Days (%)"))

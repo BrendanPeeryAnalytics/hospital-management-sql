@@ -1,19 +1,25 @@
 ---
-title: "Hospital queries — SQLite teaching example"
+title: "Hospital queries — private database workflow"
 format: html
 editor: visual
 ---
 
-**Synthetic data.** Only the stay frequencies and top ten surgery counts reproduce the published summaries. The database contains invented dates, visits, procedure links and staff assignments. The patient-only surgery join below is retained for auditing and may mix visits. Use joins.sql for the admission-key approach.
+**Local analysis only.** Do not share rendered output. The patient-only surgery join below is retained for auditing and may mix visits. Use scripts/joins.sql for the admission-key approach.
 ## Library Download / Connect to the database
 
 ```{r}
+library(DBI)
+library(RMariaDB)
 library(dplyr)
 library(knitr)
 library(ggplot2)
 
-source("demo-database.R")
-
+# Supply the connection locally. Do not commit connection settings.
+config <- Sys.getenv(c("HOSPITAL_HOST","HOSPITAL_USER","HOSPITAL_PASSWORD","HOSPITAL_DATABASE"))
+if(!all(nzchar(config))) stop("Missing local connection settings. See README.")
+con <- DBI::dbConnect(RMariaDB::MariaDB(),host=config[[1]],user=config[[2]],
+                      password=config[[3]],dbname=config[[4]])
+rm(config)
 
 ```
 
@@ -22,7 +28,7 @@ source("demo-database.R")
 ### Top Surgeries
 
 ```{r}
-top_surgeries <- fetch_rows("
+top_surgeries <- dbGetQuery(con, "
   SELECT surgery_Type,
          COUNT(*) AS total_surgeries
   FROM surgeryrecord
@@ -49,7 +55,7 @@ ggplot(top_surgeries, aes(x = reorder(surgery_Type, total_surgeries), y = total_
 ```{r}
 
 
-avg_stay <- fetch_rows("
+avg_stay <- dbGetQuery(con, "
   SELECT ROUND(AVG(TIMESTAMPDIFF(DAY, admission_Date, discharge_Date)), 2) AS avg_stay_days
   FROM bedrecords
   WHERE admission_Date IS NOT NULL
@@ -60,7 +66,7 @@ avg_stay
 
 #The Distribution of Stay-Length
 
-stay_distribution <- fetch_rows("
+stay_distribution <- dbGetQuery(con, "
   SELECT TIMESTAMPDIFF(DAY, admission_Date, discharge_Date) AS stay_days,
          COUNT(*) AS num_records
   FROM bedrecords
@@ -80,10 +86,10 @@ ggplot(stay_distribution, aes(x = stay_days, y = num_records)) +
   )
 ```
 
-### Fictional example only — surgery and stay links
+### Longest Stays
 
 ```{r}
-surgery_stay <- fetch_rows("
+surgery_stay <- dbGetQuery(con, "
   SELECT s.surgery_Type,
          COUNT(*) AS records_used,
          ROUND(AVG(TIMESTAMPDIFF(DAY, b.admission_Date, b.discharge_Date)), 2) AS avg_stay_days
@@ -106,14 +112,14 @@ ggplot(top10_surgery_stay,
   geom_text(aes(label = avg_stay_days), hjust = -0.1, size = 3) +
   coord_flip() +
   labs(
-    title = "Simulation: procedures with the Longest Hospital Stays",
+    title = "Surgeries Associated with the Longest Hospital Stays",
     x = "Surgery Type",
     y = "Average Stay (Days)"
   ) +
   expand_limits(y = max(top10_surgery_stay$avg_stay_days) * 1.1)
 ```
 
-### Fictional example only — staff assignments
+### Nurses Data
 
 ```{r}
 
@@ -123,7 +129,7 @@ ggplot(top10_surgery_stay,
 #Top Nurses Bed Assignments 
 
 
-top_nurses_beds <- fetch_rows("
+top_nurses_beds <- dbGetQuery(con, "
   SELECT n.nurse_Id,
          
          
@@ -145,7 +151,7 @@ ggplot(top_nurses_beds_plot,
   geom_text(aes(label = total_bed_assignments), hjust = -0.1) +
   coord_flip() +
   labs(
-    title = "Simulation: staff by Bed Assignments",
+    title = "Top 10 Nurses by Bed Assignments",
     x = "",
     y = "Total Bed Assignments"
   ) +
@@ -153,7 +159,7 @@ ggplot(top_nurses_beds_plot,
 
 #Top Nurses by Surgeries
 
-top_nurses_surgeries <- fetch_rows("
+top_nurses_surgeries <- dbGetQuery(con, "
   SELECT n.nurse_Id,
          
          
@@ -175,7 +181,7 @@ ggplot(top_nurses_surgeries_plot,
   geom_text(aes(label = total_surgeries_assisted), hjust = -0.1) +
   coord_flip() +
   labs(
-    title = "Simulation: staff by Surgeries Assisted",
+    title = "Top 10 Nurses by Surgeries Assisted",
     x = " ",
     y = "Total Surgeries Assisted"
   ) +
@@ -187,7 +193,6 @@ ggplot(top_nurses_surgeries_plot,
 
 ```{r}
 
-stopifnot(avg_stay$avg_stay_days[1]==5.13, sum(stay_distribution$num_records)==1000)
-unlink(demo_db)
+dbDisconnect(con)
 
 ```

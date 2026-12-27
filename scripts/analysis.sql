@@ -3,8 +3,8 @@
 .mode csv
 CREATE TABLE stays(days INTEGER PRIMARY KEY CHECK(days>0), records INTEGER NOT NULL CHECK(records>=0)) STRICT;
 CREATE TABLE surgeries(category TEXT PRIMARY KEY,records INTEGER NOT NULL CHECK(records>0)) STRICT;
-.import --skip 1 stays.csv stays
-.import --skip 1 surgeries.csv surgeries
+.import --skip 1 data/stays.csv stays
+.import --skip 1 data/surgeries.csv surgeries
 .headers on
 -- These are counts per duration. Weight by frequency, including for the median.
 WITH cumulative AS (

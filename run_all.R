@@ -2,7 +2,7 @@
 options(warn=1)
 if (is.na(getOption("repos")["CRAN"]) || !nzchar(getOption("repos")["CRAN"]) || getOption("repos")["CRAN"] == "@CRAN@")
   options(repos=c(CRAN="https://cloud.r-project.org"))
-inputs <- c("report.qmd", "analysis.R", "stays.csv", "surgeries.csv", "analysis.sql", "joins.sql", "demo-database.R", "demo-study.qmd")
+inputs <- c("reports/report.qmd", "scripts/analysis.R", "data/stays.csv", "data/surgeries.csv", "scripts/analysis.sql", "scripts/joins.sql", "scripts/demo-database.R", "reports/demo-study.qmd")
 stopifnot(all(file.exists(c(inputs, "renv.lock"))))
 quarto <- Sys.which("quarto")
 if (!nzchar(quarto)) {
@@ -35,14 +35,16 @@ Sys.setenv(R_LIBS=paste(.libPaths(),collapse=.Platform$path.sep))
 Sys.unsetenv(c("HOUSING_PRIVATE_DIR","MLB_ORIGINAL"))
 # A new directory prevents stale charts or reports from passing the checks.
 out <- tempfile("run-",tmpdir=getwd())
-stopifnot(dir.create(out), all(file.copy(inputs,out)))
+stopifnot(dir.create(out))
+for (d in c("data","scripts","reports","figures")) stopifnot(dir.create(file.path(out,d)))
+stopifnot(all(vapply(inputs, function(path) file.copy(path,file.path(out,path)), logical(1))))
 setwd(out)
-source("analysis.R")
+source("scripts/analysis.R")
 stopifnot(mean(durations) == 5.128, median(durations) == 3)
-for (sql in c("analysis.sql","joins.sql")) {
+for (sql in c("scripts/analysis.sql","scripts/joins.sql")) {
   rows <- system2("sqlite3", c("-bail",":memory:"), stdin=sql, stdout=TRUE)
   stopifnot(is.null(attr(rows,"status")))
-  if (sql == "analysis.sql") stopifnot(any(grepl("^1000,5128,5[.]128,3", rows)))
+  if (basename(sql) == "analysis.sql") stopifnot(any(grepl("^1000,5128,5[.]128,3", rows)))
   print(rows)
 }
 for (doc in grep("[.]qmd$",inputs,value=TRUE)) {
@@ -52,7 +54,7 @@ for (doc in grep("[.]qmd$",inputs,value=TRUE)) {
             !any(grepl('class="cell-output-error',readLines(html,warn=FALSE),fixed=TRUE)))
 }
 
-plots <- c("stays.png")
+plots <- c("figures/stays.png")
 stopifnot(all(file.exists(plots)), all(file.size(plots)>0))
 writeLines(capture.output(sessionInfo()),"session-info.txt")
 cat("Published results verified. Reports and figures are in ",getwd(),"\n",sep="")
