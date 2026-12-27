@@ -1,6 +1,6 @@
 # Independent check of the SQL using the aggregate tables.
-stays <- read.csv("stays.csv")
-ops <- read.csv("surgeries.csv")
+stays <- read.csv("data/stays.csv")
+ops <- read.csv("data/surgeries.csv")
 stopifnot(identical(stays$days,1:45),all(stays$records>=0),
           nrow(ops)==10, !anyDuplicated(ops$category),max(ops$records)==39)
 durations <- rep(stays$days,stays$records)
@@ -37,9 +37,9 @@ draw <- function() {
   label(5,4,"Source: aggregate counts from the original SQL report   /   5,128 recorded days",.86)
 }
 if (requireNamespace("ragg",quietly=TRUE)) {
-  ragg::agg_png("stays.png",2000,1080,res=160)
+  ragg::agg_png("figures/stays.png",2000,1080,res=160)
 } else {
-  png("stays.png",width=2000,height=1080,res=160)
+  png("figures/stays.png",width=2000,height=1080,res=160)
 }
 draw()
 invisible(dev.off())
